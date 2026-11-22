@@ -134,6 +134,7 @@ The listener puts a speaker label in front of every recognised sentence:
   threshold pair is set against this); (3) it does NOT label gender, only known/unknown; (4) a speaker label may also land on a
   sound-event segment (`[kopogás]` = knock, `[csengő]` = bell) — cosmetic, to be refined.
 - **Off/on:** `touch /tmp/speaker_off` → no labels; `rm` → back. (Same pattern as listen_raw/hangkep_off.)
+- **`/tmp/stt_off`:** if it exists, the listener does NOT send speech segments to the cloud speech-to-text (nothing said in the house leaves it); the local sound picture keeps running. Made for silent overnight measurements; `rm /tmp/stt_off` afterwards. A first two-hour night run: the listener used ~1 % CPU at 45–50 °C.
 - `[ismeretlen hang]` = a natural guest signal (a friend of the unsolicited-demo protection).
 
 ## Soundscape (YAMNet sound-event recognition) — extended hearing

@@ -1406,9 +1406,10 @@ def telegram_setup_chat_id() -> str:
                     f"Username: @{username}\n"
                     f"User ID: {user_id}\n"
                     f"Chat ID: {chat_id}\n\n"
-                    f"The owner adds it to config.json by hand: "
-                    f"\"recipients\": {{\"partner\": {{\"chat_id\": {chat_id}}}}} and {user_id} "
-                    f"into \"allowed_user_ids\""
+                    f"The owner adds it to config.json by hand, under \"recipients\": "
+                    f"as \"owner\" on the first setup (no owner configured yet), or under its "
+                    f"own name (e.g. \"partner\") for a second person: "
+                    f"{{\"chat_id\": {chat_id}}}; and {user_id} into \"allowed_user_ids\""
                 )
 
         return "⚠️ There are messages, but none contain user data. Try again."

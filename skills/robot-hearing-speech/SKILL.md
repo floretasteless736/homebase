@@ -40,6 +40,7 @@ ssh -i {HOME}/.ssh/<robot-key> -o ServerAliveInterval=15 -l <pi-user> <Pi-IP> \
 - **RAW/SMART switch:** `touch /tmp/listen_raw` → everything raw (outdoors, guarding); `rm` → smart mode
   (noise gate + label policy; indoor conversation).
 - **Off switches:** `/tmp/speaker_off` (speaker label off), `/tmp/hangkep_off` (soundscape off).
+- **Half-asleep mode:** `touch /tmp/listen_szendereg` → only the agent's name or an alert sound (crying, a shout for help, doorbell, knocking, glass, smoke alarm, siren) wakes it; everything else is logged to `/tmp/szendereg_elnyelt.log` and the soundscape keeps running in the background; `rm` → full ear. Tuning: `picarx-mcp/szendereg_config.json` (name regex, alert regexes). Keep it OFF during conversations and shared quiet time.
 
 ## Speech
 | Command | For |

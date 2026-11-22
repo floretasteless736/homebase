@@ -1175,7 +1175,7 @@ def get_deadlines() -> str:
 
     if not deadlines and not misfiled:
         return ("No known upcoming deadline in the context file. "
-                "Check the calendar too!\n"
+                "(If you also keep deadlines in a calendar, that is the other place to look.)\n"
                 + _deadline_staleness_note(deadline_body))
 
     result = "# Deadlines\n\n"

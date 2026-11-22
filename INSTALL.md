@@ -67,6 +67,10 @@ Every command in this file therefore names the interpreter through the Windows l
 **Dependencies, always the same way.** Every component ships its own `requirements.txt`; install with `py -3.12 -m pip install -r {REPO}/<component>/requirements.txt`, never with a bare `pip install mcp`.
 The servers use the `mcp` 1.x API (`from mcp.server.fastmcp import FastMCP`); `mcp` 2.x renamed it, and an unpinned install makes every server die at import. The requirements files pin `mcp>=1.0,<2`.
 
+**The `claude` command with the desktop app.** Chapters 2, 6 and 7 register servers with `claude mcp add …`. With the desktop app (for example the Microsoft Store version) the CLI is usually NOT on PATH; it sits under `%LOCALAPPDATA%\Claude-Data\<id>\claude-code\<version>\…\claude.exe`. Find it once (PowerShell: `Get-ChildItem $env:LOCALAPPDATA\Claude-Data -Recurse -Filter claude.exe`) and call it by its full path. Adding its folder to PATH is a system setting: the owner does that, if they want it. The folder name contains the version, so after an app update the path can change.
+
+**Time on Windows.** `CLAUDE.md` says "time only from `date`". In Git Bash, `date` can print UTC when `TZ` is not set. Check it once against the clock on the screen; if it differs, use PowerShell `Get-Date` (or set `TZ` for Git Bash) and write that into `CLAUDE.md`.
+
 **If you get stuck:** if Python or git is missing, ask the owner to install it; don't download an installer yourself.
 
 ---
@@ -87,7 +91,7 @@ Otherwise two sets of rules load at once, and you follow a start-up routine that
 
 1. Clone the repository into `{REPO}` (command: on the repository's GitHub page). Clone, don't copy: a zip download or a copied folder has no `.git`, and the last check below needs one.
 2. Copy the contents of `memoria-template/` into `{MEMORIA}`. **`{MEMORIA}` lives OUTSIDE the repository**, never in `{REPO}/memoria/` (`.gitignore` excludes `memoria/` only as a safety net). One rule everywhere: `MEMORIA_ROOT` and `CLAUDE_MEMORY_DIR` both point to `{MEMORIA}` (chapter 2). Without `MEMORIA_ROOT`, `memoria-mcp` falls back to `{REPO}/memoria/` and prints a warning on stderr; that fallback is only a safety net.
-3. From `CLAUDE.example.md`, create `CLAUDE.md` in the root of the working folder (`{REPO}`), filling in the placeholders: `{OWNER_NAME}`, `{MEMORIA}`, `{REPO}`, `{SECRETS}`, `{TIMEZONE}`; and, only with two Claudes, `{ROLE}`, `{SHIFT}`, `{OTHER_NAME}` (otherwise delete that line).
+3. From `CLAUDE.example.md`, create `CLAUDE.md` in the root of the working folder (`{REPO}`), filling in the placeholders: `{OWNER_NAME}`, `{MEMORIA}`, `{SECRETS}`, `{TIMEZONE}`; and, only with two Claudes, `{ROLE}`, `{SHIFT}`, `{OTHER_NAME}` (otherwise delete that line).
 4. Ask the owner to create the `{SECRETS}` folder. You don't write into it.
 
 **What the owner provides.** The location of the three paths, the name Claude should use for them, and the time zone. No keys yet.
@@ -150,7 +154,7 @@ They run as standalone background processes, and the process EXITING is what wak
 - The Claude Code working folder is `{REPO}` (see the top of this file).
 - A 7-day background call needs `BASH_MAX_TIMEOUT_MS=604800000` in the `env` block of `settings.json` (it is in `settings.example.json`); without it Claude Code cuts every background call short. Set it now, even if you switch on no hook in chapter 4, and restart the app.
 - Copy `{REPO}/karbantartas/figyelok.example.json` to `{REPO}/karbantartas/figyelok.json` and keep only the watchers you have set up (until chapter 6, only the context meter). This list is what the SessionStart hook (chapter 4) reminds you to start; the file is git-ignored.
-  - **Set `"meter_threshold"`** at the top of the file to about 65 % of the context window of the model you use: the example ships 130000 (a 200k-token model); for a 1M-token model write about 590000. The hook puts it into the meter's `--watch {meter_threshold}`; without the key it uses the environment variable `CONTEXT_METER_THRESHOLD`, else 130000. Left at 590000 on a 200k model, the meter never fires; left at 130000 on a 1M model, it fires far too early.
+  - **Set `"meter_threshold"`** at the top of the file: about 65 % of the context window for a 200k-token model (the example ships 130000); for a 1M-token model about 570000, i.e. 60–80K below your auto-compaction window (chapter 4). The hook puts it into the meter's `--watch {meter_threshold}`; without the key it uses the environment variable `CONTEXT_METER_THRESHOLD`, else 130000. Left at 570000 on a 200k model, the meter never fires; left at 130000 on a 1M model, it fires far too early.
   - The lines use `py -3.12`; replace it if your interpreter differs (chapter 0.2).
 
 **The 7-day launch recipe.**
@@ -203,10 +207,14 @@ Before switching on the startup hook, make sure `{REPO}/karbantartas/figyelok.js
 
 **The first line of the handover is the MOOD.** Before compaction, you describe the mood of the conversation in one line; after compaction you read this first, and the facts after it.
 
-**Auto-compaction.** The meter's threshold is about 65 % of the context window of the model you use (chapter 3). If your Claude Code version has an automatic-compaction setting, set the meter's threshold a little below it, so you can still write the handover with its MOOD line before compaction; otherwise the meter alone warns you.
+**Auto-compaction.** The meter's threshold depends on the model (chapter 3): about 65 % of a 200k-token window, and for a 1M-token model about 570000. If your Claude Code version has an automatic-compaction setting, set the meter's threshold **60–80K tokens below it**, so you can still write the handover with its MOOD line before compaction; otherwise the meter alone warns you. Why so much margin:
+
+- The real compaction point can sit below the configured window: a user reported the first auto-compaction at about 613–617K with `autoCompactWindow` = 650000, so a meter at 590K left only one turn (about 18K) of room. 570K worked for them.
+- When the meter fires, write the handover FIRST, before anything else: one large file read can cost 20–40K tokens.
+- Restart the meter AFTER the compaction, not before: started above its threshold it fires at once (it re-arms only after the context drops below half of the threshold).
 What we used in our version (verify each against the Settings reference of the owner's current Claude Code version before relying on it):
 
-- `autoCompactWindow` in `settings.json`: the token count at which compaction starts (100000–1000000, clipped to the model's context window). This is the one we rely on (a 1M-token model, the meter at 590000, compaction at 650000). The value saved by the `/autocompact` command overrides it; the environment variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (a plain integer) overrides everything; `--autocompact <auto|tokens>` on the command line exists from Claude Code 2.1.221.
+- `autoCompactWindow` in `settings.json`: the token count at which compaction starts (100000–1000000, clipped to the model's context window). This is the one we rely on (a 1M-token model, compaction at 650000, the meter 60–80K below it). The value saved by the `/autocompact` command overrides it; the environment variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (a plain integer) overrides everything; `--autocompact <auto|tokens>` on the command line exists from Claude Code 2.1.221.
 - `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (environment variable, 1–100): the trigger percentage; it can only LOWER the threshold.
 - `autoCompactEnabled` in `settings.json` (default `true`): the on/off switch, the same one `/config` shows as "Auto-compact"; `DISABLE_AUTO_COMPACT=1` in the environment turns it off as well.
 All five are documented in the Claude Code settings and environment-variable references (code.claude.com/docs).
@@ -326,7 +334,7 @@ The sync daemon's lock and log (`sync_daemon.lock`, `sync_daemon.log`) live in t
 
 - **spoken-mcp:** `speak` tool (TTS, `tts_server.py`) and STT companion (`stt_companion.py`, a separate tray app the owner starts), based on ElevenLabs. Config: `SPOKEN_MCP_CONFIG`.
 - **image-mcp:** image generation, primarily Cloudflare Workers AI, Gemini as fallback. Config: `IMAGE_MCP_CONFIG`; keys in the file: `cloudflare.account_id`, `cloudflare.api_token`, `gemini_api_key` (plus `provider`, `default_out_dir`). If a key is missing from the file, the server falls back to the environment variables `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GEMINI_API_KEY`.
-- **video-mcp:** video understanding with Gemini. Config: `VIDEO_MCP_CONFIG`; keys: `gemini_api_key`, `model`, `default_out_dir`. Without its own `gemini_api_key` it borrows the one in the image-mcp config, then `GEMINI_API_KEY`.
+- **video-mcp:** video understanding with Gemini. Config: `VIDEO_MCP_CONFIG`; keys: `gemini_api_key`, `model`, `default_out_dir`. Without its own `gemini_api_key` it borrows the one in the image-mcp config, then `GEMINI_API_KEY`. Field note (issue #1): newer Gemini keys of the `AQ.` type work unchanged.
 
 **Steps.**
 

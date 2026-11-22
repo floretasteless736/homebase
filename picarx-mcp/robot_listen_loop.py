@@ -22,6 +22,18 @@ except Exception as _e:
     def _garble_annotate(line):
         return line
 
+# HALF-ASLEEP MODE (szendereg.py). If /tmp/listen_szendereg exists, only a sentence with the agent's
+# name or an alert sound/tag becomes an event; the rest goes to stderr + /tmp/szendereg_elnyelt.log.
+# Standalone module (tested on a laptop); if missing/broken -> everything passes through.
+try:
+    import szendereg as _szendereg
+    def _szendereg_atenged(fajta, szoveg):
+        return _szendereg.atenged(fajta, szoveg)
+except Exception as _e:
+    print(f"szendereg cannot be loaded ({_e}) -> half-asleep mode disabled", file=sys.stderr, flush=True)
+    def _szendereg_atenged(fajta, szoveg):
+        return True, "no szendereg module"
+
 
 def _pdeathsig():
     """The child (arecord) gets SIGTERM if the parent (this python) dies for any reason.
@@ -68,6 +80,11 @@ def log(*a):
 
 
 def transcribe(frames):
+    # STT OFF: if /tmp/stt_off exists, the speech segment is NOT sent to the cloud speech-to-text
+    # (nothing said in the house leaves it); the local sound labelling keeps running. For silent
+    # overnight measurements; remove the file afterwards.
+    if os.path.exists("/tmp/stt_off"):
+        log("stt_off: speech segment NOT sent to speech-to-text"); return ""
     audio = np.concatenate(frames).astype(np.int16)
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
@@ -196,6 +213,9 @@ def hangkep_classify(frames):
         data = json.loads(lines[-1])
         labels = [(d["en"], d["hu"], float(d["score"])) for d in data.get("labels", [])]
         for ev in _hangkep.ingest(labels, time.time()):
+            atmegy, miert = _szendereg_atenged("hang", ev)
+            if not atmegy:
+                log(f"szendereg: sound swallowed: {ev}"); continue
             print(f"[hang: {ev}]", flush=True)   # STDOUT -> event for the agent
     except Exception as e:
         log("hangkep error:", e)
@@ -292,6 +312,10 @@ def read_frame():
 
 proc = start_capture()
 log(f"listening starts (threshold RMS>={VOL_THRESH}, silence {SILENCE_SEC}s, ear watchdog {STALL_SEC}s)")
+try:
+    log("half-asleep mode:", "ON (only my name / an alert sound wakes me)" if _szendereg.bekapcsolva() else "OFF (switch: touch /tmp/listen_szendereg)")
+except Exception:
+    pass
 
 frames = []
 in_speech = False
@@ -362,6 +386,10 @@ try:
                             if sbr < SPEECH_BAND_MIN_RATIO:
                                 log(f"noise gate: passed because of RAW mode (band ratio {sbr:.2f})")
                             t = transcribe(frames)
+                        if t:
+                            atmegy, miert = _szendereg_atenged("beszed", t)
+                            if not atmegy:
+                                log(f"szendereg: swallowed ({miert}): {t}"); t = ""
                         if t:
                             try:
                                 out = _garble_annotate(t)   # garble suggestion appended to the line (raw text unchanged)

@@ -68,6 +68,7 @@ Opening one is a separate step in INSTALL, and a separate decision by you.
 | Robot MCP server (`picarx-mcp/server.py`) | tool calls over the LAN: camera, movement, sound | NO authentication; it binds the `host` in the Pi's `config.json` (default `127.0.0.1`, this Pi only; the example's placeholder is the Pi's LAN IP, never `0.0.0.0`) | start it by hand only; a firewall on the Pi admits only the laptop's IP; movement only with permission | OFF (start by hand) |
 | HTTP command bridge (`picarx-mcp/bridge.py`) | shell commands and file reads on the Pi | a remote shell: `/run` only with `PICARX_BRIDGE_RUN=1`, `/file` only with `PICARX_BRIDGE_FILE=1` (and only under `~/picarx-mcp` or `/tmp`); a token of at least 16 characters (`PICARX_BRIDGE_TOKEN`; refuses to start without it; compared in constant time); optional client list (`PICARX_BRIDGE_ALLOW`); bound to `127.0.0.1` by default (`PICARX_BRIDGE_BIND`), reached through an SSH tunnel; prints its mode at start | only for one session, with the owner's yes; stop it afterwards; not needed where `ssh` works | OFF (bridge = remote shell) |
 | Phone driving page (`picarx-mcp/teleop/teleop_server.py`) | driving commands from a browser on port 8070 | NO authentication; binds to `127.0.0.1` by default (set `TELEOP_BIND` to the Pi's LAN IP so a phone on the home Wi-Fi can open it; a wildcard bind prints a warning); driving commands are accepted only from the page itself (a foreign `Origin` header gets 403) | start it by hand, with the owner present, only on the home network; anyone who reaches the page can drive the robot | OFF (start by hand) |
+| Arm robot API (`masterpi/pi/masterpi_api.py`) | movement, arm servos, camera snapshot, sonar on port 9040 | NO authentication, runs as root (the SDK needs `/dev/mem`); binds to `127.0.0.1` by default (set `MASTERPI_BIND` to the Pi's LAN IP so the laptop CLI can reach it; a wildcard bind prints a warning) | home network only, never forwarded to the internet; wheel movement blocked on a table with `mp.py nomove on` | OFF (install the service by hand) |
 | STT companion (`spoken-mcp/stt_companion.py`) | anything said near the laptop microphone | push-to-talk by default (`mode`: `push_to_talk`); `auto_paste` OFF by default (`auto_paste`: `false`) | with `auto_paste` on, recognized speech is typed into whatever window has focus; always-listening + paste only with the owner's yes | OFF (the owner starts it) |
 | Web / API / file | anything | downloads into a separate folder, no interpreter run from there | DATA; a polite, "colleague-toned" injection is still an injection | — |
 | Camera / image | text in the picture | — | same rule: a note held in front of the robot is data | OFF |
@@ -150,6 +151,7 @@ That is a strong permission: enable it only with the owner's explicit, recorded 
 | video-mcp | video understanding (YouTube link, local file) | Gemini key | basic (optional) |
 | phonecall-mcp | real phone calls, consent via DTMF "5" | Twilio, ElevenLabs, ngrok; costs money | advanced |
 | picarx-mcp (robot) | a body: camera, ears, voice, orientation — without data | PiCar-X + Raspberry Pi 4, ReSpeaker XVF3800 microphone array, HifiBerry amplifier; ElevenLabs for voice | advanced |
+| masterpi (second robot) | a second body with an arm: mecanum wheels, 5-servo arm, camera; a small HTTP API on the Pi + a laptop CLI (`masterpi/README.md`) | Hiwonder MasterPi + Raspberry Pi 4 (factory image) | advanced |
 | Bluesky guard | safe presence on Bluesky, outgoing only with human approval | separate Windows user, admin rights, Bluesky app password, a second Telegram bot | advanced |
 
 ### 1.4 Connections that aren't ours
@@ -231,6 +233,7 @@ karbantartas/              — hooks, watchers, context meter, self-restarter (w
 telegram-mcp/              — Telegram server + sync daemon
 spoken-mcp/, phonecall-mcp/, image-mcp/, video-mcp/
 picarx-mcp/                — robot control, without data; robot lessons in picarx-mcp/tanulsagok/
+masterpi/                  — second robot (arm): HTTP API on the Pi (masterpi/pi/), laptop CLI mp.py, arm poses kar.py
 robot_panel/, robot_mikrofon_tarto/ — robot status page (finds the Pi, last resort a /24 SSH-port scan); microphone mount (STL)
 tavoli/                    — Moonlight game-streaming input: hardware-scancode keystrokes and mouse moves sent to the window in front (not covered by INSTALL; consent needed)
 bluesky/                   — the Bluesky reader/inbox tools (no poster: posting only through the guard) and, under bluesky/or/, the guard + its tests
@@ -257,6 +260,7 @@ The code, the comments and the documentation are in English, but the folder and 
 | `bluesky/or` | guard | the Bluesky guard: every outgoing post approved by a human; `tesztek` = tests |
 | `robot_mikrofon_tarto` | robot microphone mount | STL file |
 | `robot_panel` | robot panel | the robot status page |
+| `masterpi/kar.py` | arm | named arm poses (example values; calibrate your own) |
 | `picarx-mcp/tanulsagok` | lessons | what the robot learned (driving, sensing) |
 | `picarx-mcp/utvonalak` | routes | taught routes and the route runner |
 | `picarx-mcp/navigacio` | navigation | navigation notes |

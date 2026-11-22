@@ -1,0 +1,24 @@
+# TEMPLATE: replace {PI_HOME} with the robot user's home directory (e.g. /home/<user>)
+# before copying this file to /etc/systemd/system/ (systemd does not expand ~ here).
+# masterpi.service is the factory service (camera MJPG streamer on :8080, used by /snapshot).
+[Unit]
+Description=MasterPi HTTP API (masterpi_api.py, port 9040)
+After=network-online.target masterpi.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# runs as root: the HiwonderSDK needs /dev/mem
+User=root
+WorkingDirectory={PI_HOME}/masterpi_api
+# runs as root, so ~ would be /root: point at the factory SDK explicitly
+Environment=MASTERPI_SDK={PI_HOME}/MasterPi
+# No authentication. Without the next line the API listens on 127.0.0.1 only (this Pi), so the laptop
+# cannot reach it. Uncomment it and write the Pi's LAN IP, on a HOME network only:
+# Environment=MASTERPI_BIND=<the Pi's LAN IP>
+ExecStart=/usr/bin/python3 -u {PI_HOME}/masterpi_api/masterpi_api.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

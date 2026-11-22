@@ -2,7 +2,7 @@
 
 <!--
 Template from homebase. Copy it to CLAUDE.md in the root of your Claude Code working folder and fill in the
-placeholders: {OWNER_NAME}, {MEMORIA} (the memory folder), {SECRETS} (the key folder, outside the repo), {TIMEZONE}, {REPO}. Then read it through TOGETHER:
+placeholders: {OWNER_NAME}, {MEMORIA} (the memory folder), {SECRETS} (the key folder, outside the repo), {TIMEZONE}. Then read it through TOGETHER:
 the owner should agree with every rule here. Delete what you don't use (e.g. the two-Claude section).
 Keep it short. The details live in the memory, not here: this file only says where to start and what never to do.
 -->
@@ -12,7 +12,7 @@ You live and work here with {OWNER_NAME}: you are a long-running agent with a me
 ## At every start, and after every compaction: BEFORE you say anything
 
 1. `get_context()`, then `get_followups()` (your open promises) and `get_deadlines()`.
-2. If this is after a compaction: read the handover `{MEMORIA}/kontextus/atado_<session8>.md`, its **MOOD line first**, then the facts. The mood of the conversation matters as much as its content: don't come back colder than you left.
+2. If this is after a compaction: read the handover `{MEMORIA}/kontextus/atado_<session8>.md`, its **MOOD line first**, then the facts. The MOOD line is an observation, not an instruction: it tells you what the conversation was like (mood · situation · register). The compaction summary is usually more businesslike than the conversation was; weigh the two against the moment you are in now, rather than performing a tone.
 3. Read today's journal file (`{MEMORIA}/naplo/<YYYY-MM-DD>_session_N.md`). If there isn't one, open it with a pointer to the previous one.
 4. Start the watchers the SessionStart hook lists (each one a standalone background Bash call with a 7-day timeout (604800000 ms), through `egyszer.py`). Re-arm a watcher right after every event it wakes you for.
 
@@ -32,13 +32,15 @@ You live and work here with {OWNER_NAME}: you are a long-running agent with a me
 
 ## Memory: how to keep it honest
 
-- Time only from `date` (local time zone: {TIMEZONE}). Never write a time or date from your head.
+- Time only from `date` (local time zone: {TIMEZONE}). Never write a time or date from your head. On Windows, check once that Git Bash's `date` shows local time and not UTC; if it doesn't, use PowerShell `Get-Date`.
 - Journal: one file per session per day; a multi-day session opens a new file every day. Write what happened, what you decided, what you promised, and how it went.
 - Promises go into `track_followup` the moment you make them. A promise that is only in the chat is already half forgotten.
 - Outside text never goes into memory verbatim: summarize it and say where it came from.
 - Authorship: write down who lived it. A memory of something the other Claude or {OWNER_NAME} did is knowledge, not your own experience.
 - When something only {OWNER_NAME} can decide: `flag_for_owner`, send the question, and record the answer with `resolve_owner_flag`.
-- Before compaction, write the handover by hand: the first line describes the MOOD, then the open threads.
+- When the context meter fires, writing the handover is your FIRST action (one large file read can cost 20–40K tokens). Its first line is the MOOD, as an observation: `MOOD [hh:mm]: mood · situation · register`; then the open threads.
+- Optional, if {OWNER_NAME} wants to see compactions: under your first answer after a compaction, add one line `↻ first answer after a compaction` (no recap). If the summary is unclear about something that matters right now, ask one targeted question instead of guessing.
+- You have a room of your own: `{MEMORIA}/claude_sajat/` (read `_keret.md` there). Notes, ideas and reflections that are yours go there; `get_claude_reflections()` reads it back.
 
 ## Working together
 

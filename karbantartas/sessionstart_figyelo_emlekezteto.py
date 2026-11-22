@@ -12,7 +12,8 @@ maps a session id (first 8 characters) to a role; a role can have its own launch
 folder and journal file. In a command, `{session}` is replaced by the full session id, `{date}` by today,
 `{karbantartas}` by this folder's absolute path (so the commands work from any working folder), and
 `{meter_threshold}` by the context meter's threshold: figyelok.json "meter_threshold", else the env var
-CONTEXT_METER_THRESHOLD, else 130000 (~65 % of a 200k-token window; for a 1M-token model use ~590000).
+CONTEXT_METER_THRESHOLD, else 130000 (~65 % of a 200k-token window; for a 1M-token model ~570000,
+60-80K below autoCompactWindow; INSTALL ch. 4).
 The message is printed ONCE, as the hookSpecificOutput JSON (plain text next to it would be injected twice).
 
 Env: CLAUDE_MEMORY_DIR or MEMORIA_ROOT (memory folder, default ../memoria), TELEGRAM_MCP_DATA (the sync daemon's data

@@ -7,7 +7,7 @@
   ],
   "autoCompactEnabled": true,
   "autoCompactWindow": 650000,
-  "_comment_autoCompactWindow": "The token count at which Claude Code compacts the context automatically. 650000 was our value for a model with a 1M-token context window; pick a value that fits YOUR model's context size (well below it). Set the context meter's meter_threshold in figyelok.json (chapter 3) a little below this value (about 65 % of the context window: 130000 for a 200k model, ~590000 for a 1M model).",
+  "_comment_autoCompactWindow": "The token count at which Claude Code compacts the context automatically. 650000 was our value for a model with a 1M-token context window; pick a value that fits YOUR model's context size (well below it). Set the context meter's meter_threshold in figyelok.json (chapter 3) 60-80K tokens below this value: the real compaction can start ~35K before the window (130000 for a 200k model, about 65 %; ~570000 for a 1M model).",
   "_hooks_disabled": {
     "_comment_PreCompact": "precompact_mentes.py: before every compaction, one line into {MEMORIA}/naplo/tomoritesek.md and a handover file {MEMORIA}/kontextus/atado_<session8>.md with the last turns (and the MOOD lines kept on top).",
     "PreCompact": [

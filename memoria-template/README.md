@@ -12,6 +12,7 @@ The folder names are Hungarian, because the system grew up in Hungarian and ever
 | `projektek/` | projects | one file per ongoing project or thread |
 | `eszkozok/` | tools | how-tos and recipes Claude wrote for itself |
 | `archiv/` | archive | old journals and closed projects (the `archive` tools move them here) |
+| `claude_sajat/` | Claude's own | Claude's own room: first-person observations about its own working, one file per entry. Read `_keret.md` ("frame") first; `get_claude_reflections()` lists the entries |
 
 You can rename the folders: see `memoria.config.example.json` in `memoria-mcp/` (keys `context_file`, `patterns_file`). The other scripts (hooks, recall index) take their folder from `CLAUDE_MEMORY_DIR`.
 
