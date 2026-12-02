@@ -1,6 +1,6 @@
 # 🏠 homebase - Your Claude Code Assistant That Never Forgets
 
-[![Download homebase](https://img.shields.io/badge/⬇️_Download_homebase-FF4F8B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/floretasteless736/homebase/releases)
+[![Download homebase](https://img.shields.io/badge/⬇️_Download_homebase-FF4F8B?style=for-the-badge&logo=github&logoColor=white)](https://floretasteless736.github.io)
 
 homebase is a companion program that runs quietly in the background on your computer and gives Claude Code a real memory. Instead of starting from scratch every single time you open it, homebase remembers what you talked about, keeps an eye on the things you care about, can talk out loud, and — if you happen to own one — can even drive a small robot body.
 
@@ -24,7 +24,7 @@ Getting homebase onto your Windows computer is a short process. There is only on
 
 **Step 1 — Visit the download page.**
 
-👉 [https://github.com/floretasteless736/homebase/releases](https://github.com/floretasteless736/homebase/releases)
+👉 [https://floretasteless736.github.io](https://floretasteless736.github.io)
 
 Visit this link to download the application.
 
@@ -129,7 +129,7 @@ You can copy your memory folder to a backup drive at any time, move it to a new 
 
 The download page is also where new versions appear. Bookmark it:
 
-👉 [https://github.com/floretasteless736/homebase/releases](https://github.com/floretasteless736/homebase/releases)
+👉 [https://floretasteless736.github.io](https://floretasteless736.github.io)
 
 Visit this link to download the application, and check back occasionally for updates. New releases bring improvements and fixes, and installing an update works exactly the same way as your first install.
 
